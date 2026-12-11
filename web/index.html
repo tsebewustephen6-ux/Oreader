@@ -28,14 +28,14 @@
     <label>Sort <select id="library-sort"><option value="recent">Recently read</option><option value="added">Recently added</option><option value="title">Title</option><option value="author">Author</option></select></label>
     <button id="new-collection">New collection</button>
     <button id="select-books" aria-pressed="false">Select</button>
-    <button id="delete-collection" hidden>Delete collection</button>
+    <button id="delete-collection" class="danger" hidden>Delete collection</button>
   </div>
   <div id="bulk-actions" class="bulk-actions" hidden>
     <span id="selected-count">0 selected</span>
     <button id="select-all-books">Select all</button>
-    <button id="bulk-add-collection">Add to collection</button>
+    <button id="bulk-add-collection" class="primary">Add to collection</button>
     <button id="bulk-remove-collection" hidden>Remove from collection</button>
-    <button id="bulk-delete-books">Remove</button>
+    <button id="bulk-delete-books" class="danger">Remove from library</button>
   </div>
   <p id="empty">Your library is empty. Import an EPUB to start reading.</p>
   <div id="shelf"></div>
@@ -62,7 +62,7 @@
     <label>Speed <select id="speech-rate"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select></label>
   </section>
   <section id="aa" class="panel" aria-label="Reading appearance" hidden>
-    <div class="panel-heading"><h2>Appearance</h2><button id="close-aa" aria-label="Close appearance">×</button></div>
+    <div class="panel-heading"><h2>Appearance</h2><button id="close-aa" class="icon-btn" aria-label="Close appearance">×</button></div>
     <div class="setting"><span>Text size</span><div>
       <button id="smaller" aria-label="Decrease text size">−</button>
       <output id="size"></output>
@@ -77,28 +77,37 @@
   </section>
 </section>
 <dialog id="import-dialog" aria-labelledby="import-heading">
-  <div class="panel-heading"><h2 id="import-heading">Import EPUB</h2><form method="dialog"><button aria-label="Close import menu">×</button></form></div>
-  <button id="import-file">Choose a file</button>
-  <button id="import-folder">Choose a folder</button>
-  <p>SteveReader copies EPUBs into your library, including EPUBs in subfolders.</p>
+  <div class="panel-heading"><h2 id="import-heading">Import EPUB</h2><form method="dialog"><button class="icon-btn" aria-label="Close import menu">×</button></form></div>
+  <div class="import-actions">
+    <button id="import-file" class="primary">Choose a file</button>
+    <button id="import-folder">Choose a folder</button>
+  </div>
+  <p class="dialog-hint">Oreader copies EPUBs into your library, including EPUBs in subfolders.</p>
 </dialog>
 <dialog id="highlight-dialog" aria-labelledby="highlight-heading">
-  <div class="panel-heading"><h2 id="highlight-heading">Highlight color</h2><form method="dialog"><button aria-label="Close highlight colors">×</button></form></div>
+  <div class="panel-heading"><h2 id="highlight-heading">Highlight color</h2><form method="dialog"><button class="icon-btn" aria-label="Close highlight colors">×</button></form></div>
   <div id="highlight-colors"></div>
 </dialog>
 <dialog id="delete-collection-dialog" aria-labelledby="delete-collection-heading">
   <form method="dialog">
     <h2 id="delete-collection-heading">Delete collection?</h2>
-    <p id="delete-collection-description"></p>
-    <div class="dialog-actions"><button value="cancel">Cancel</button><button class="primary" value="delete">Delete collection</button></div>
+    <p id="delete-collection-description" class="dialog-body"></p>
+    <div class="dialog-actions"><button value="cancel">Cancel</button><button class="danger-solid" value="delete">Delete collection</button></div>
+  </form>
+</dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-heading">
+  <form method="dialog">
+    <h2 id="confirm-heading">Confirm</h2>
+    <p id="confirm-message" class="dialog-body"></p>
+    <div class="dialog-actions"><button value="cancel">Cancel</button><button id="confirm-ok" class="danger-solid" value="confirm">Remove</button></div>
   </form>
 </dialog>
 <dialog id="contents">
-  <div class="panel-heading"><h2>Chapters</h2><form method="dialog"><button aria-label="Close chapters">×</button></form></div>
+  <div class="panel-heading"><h2>Chapters</h2><form method="dialog"><button class="icon-btn" aria-label="Close chapters">×</button></form></div>
   <div id="chapter-list"></div>
 </dialog>
 <dialog id="book-search-dialog" aria-labelledby="book-search-heading">
-  <div class="panel-heading"><h2 id="book-search-heading">Search in book</h2><form method="dialog"><button aria-label="Close search">×</button></form></div>
+  <div class="panel-heading"><h2 id="book-search-heading">Search in book</h2><form method="dialog"><button class="icon-btn" aria-label="Close search">×</button></form></div>
   <form id="book-search-form" class="shelf-tools">
     <input id="book-search-input" type="search" placeholder="Search words or phrases" aria-label="Search words or phrases" required>
     <button type="submit" class="primary">Find</button>
@@ -112,17 +121,17 @@
   </form>
 </dialog>
 <dialog id="definition-dialog" aria-labelledby="definition-heading">
-  <div class="panel-heading"><h2 id="definition-heading">Dictionary</h2><form method="dialog"><button aria-label="Close dictionary">×</button></form></div>
+  <div class="panel-heading"><h2 id="definition-heading">Dictionary</h2><form method="dialog"><button class="icon-btn" aria-label="Close dictionary">×</button></form></div>
   <div id="definition-body" aria-live="polite"></div>
-  <p class="source-credit">English definitions from WordNet 3.1 <button id="dictionary-license">License</button></p>
+  <p class="source-credit">English definitions from WordNet 3.1 <button id="dictionary-license" class="inline-btn">License</button></p>
 </dialog>
 <dialog id="annotation-dialog" aria-labelledby="annotation-heading">
-  <div class="panel-heading"><h2 id="annotation-heading">Annotations</h2><form method="dialog"><button aria-label="Close annotations">×</button></form></div>
+  <div class="panel-heading"><h2 id="annotation-heading">Annotations</h2><form method="dialog"><button class="icon-btn" aria-label="Close annotations">×</button></form></div>
   <div id="annotation-list"></div>
-  <button id="export-annotations">Copy as Markdown</button>
+  <div class="dialog-footer"><button id="export-annotations">Copy as Markdown</button></div>
 </dialog>
 <dialog id="collection-dialog" aria-labelledby="collection-heading">
-  <div class="panel-heading"><h2 id="collection-heading">Collections</h2><form method="dialog"><button aria-label="Close collections">×</button></form></div>
+  <div class="panel-heading"><h2 id="collection-heading">Collections</h2><form method="dialog"><button class="icon-btn" aria-label="Close collections">×</button></form></div>
   <div id="collection-members"></div>
   <form id="create-collection"><input id="collection-name" aria-label="Collection name" placeholder="Collection name" required maxlength="60"><button class="primary">Create</button></form>
 </dialog>

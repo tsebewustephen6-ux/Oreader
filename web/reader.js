@@ -37,6 +37,20 @@ async function deleteBooks(ids) {
     renderLibrary();
 }
 
+function confirmAction({ title, message, confirmLabel = "Remove", theme } = {}) {
+    return new Promise(resolve => {
+        const dialog = byId("confirm-dialog");
+        byId("confirm-heading").textContent = title || "Confirm";
+        byId("confirm-message").textContent = message || "";
+        byId("confirm-ok").textContent = confirmLabel;
+        if (theme) dialog.dataset.theme = theme;
+        else delete dialog.dataset.theme;
+        dialog.returnValue = "";
+        dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true });
+        dialog.showModal();
+    });
+}
+
 function updateBulkActions(collection) {
     const bulkBar = byId("bulk-actions");
     const selectBtn = byId("select-books");
@@ -47,7 +61,9 @@ function updateBulkActions(collection) {
     const count = selectedBooks.size;
     byId("selected-count").textContent = `${count} selected`;
     byId("bulk-add-collection").disabled = count === 0;
-    byId("bulk-delete-books").disabled = count === 0;
+    const deleteBtn = byId("bulk-delete-books");
+    deleteBtn.hidden = Boolean(collection);
+    deleteBtn.disabled = count === 0;
     const removeBtn = byId("bulk-remove-collection");
     removeBtn.hidden = !collection;
     removeBtn.disabled = count === 0;
@@ -80,10 +96,15 @@ byId("bulk-remove-collection").onclick = () => {
     selectedBooks.clear();
     renderLibrary();
 };
-byId("bulk-delete-books").onclick = () => {
+byId("bulk-delete-books").onclick = async () => {
     if (!selectedBooks.size) return;
     const count = selectedBooks.size;
-    if (!confirm(`Remove ${count} selected ${count === 1 ? "book" : "books"} from your library and all collections?`)) return;
+    const ok = await confirmAction({
+        title: count === 1 ? "Remove book?" : `Remove ${count} books?`,
+        message: `This will permanently remove ${count === 1 ? "this book" : `these ${count} books`} from your library and all collections.`,
+        confirmLabel: "Remove"
+    });
+    if (!ok) return;
     deleteBooks([...selectedBooks]);
 };
 librarySort.value = readLocal("librarySort", "recent");
@@ -231,21 +252,29 @@ function renderLibrary() {
             }
         };
         const wrapper = document.createElement("article");
+        if (selectionMode && selectedBooks.has(book.id)) wrapper.classList.add("selected");
+        const actions = element("div", "", "card-actions");
         const organize = element("button", "Collections", "book-collections");
         organize.setAttribute("aria-label", `Collections for ${book.title}`);
         organize.onclick = () => openCollections(book);
-        const remove = element("button", collection ? "Remove from collection" : "Remove", "book-collections");
+        const remove = element("button", collection ? "Remove from collection" : "Remove", collection ? "book-remove-col" : "book-remove danger");
         remove.setAttribute("aria-label", collection ? `Remove ${book.title} from ${collection.name}` : `Remove ${book.title}`);
-        remove.onclick = () => {
+        remove.onclick = async () => {
             if (collection) {
                 collection.books = collection.books.filter(id => id !== book.id);
                 saveLocal("collections", collections);
                 renderLibrary();
-            } else if (confirm(`Remove "${book.title}" from your library and all collections?`)) {
-                deleteBooks([book.id]);
+            } else {
+                const ok = await confirmAction({
+                    title: "Remove book?",
+                    message: `Remove “${book.title}” from your library and all collections?`,
+                    confirmLabel: "Remove"
+                });
+                if (ok) deleteBooks([book.id]);
             }
         };
-        wrapper.append(tile, organize, remove);
+        actions.append(organize, remove);
+        wrapper.append(tile, actions);
         return wrapper;
     }));
 }
@@ -935,9 +964,15 @@ function renderAnnotations() {
             annotationDialog.close();
             showNote({ cfi, text: mark.text }, true);
         };
-        const remove = element("button", "Delete");
-        remove.onclick = () => {
-            if (!window.confirm("Delete this highlight and any attached note?")) return;
+        const remove = element("button", "Delete", "danger");
+        remove.onclick = async () => {
+            const ok = await confirmAction({
+                title: "Delete highlight?",
+                message: "Delete this highlight and any attached note?",
+                confirmLabel: "Delete",
+                theme: appearance.theme
+            });
+            if (!ok) return;
             active.rendition.annotations.remove(cfi, "highlight");
             delete active.progress.marks[cfi];
             saveLocal(active.item.id, active.progress);

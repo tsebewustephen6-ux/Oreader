@@ -34,12 +34,20 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK Platform 35 and Build Tools 35.0.0
+      - name: Ensure Android SDK Platform 35 and Build Tools 35.0.0
+        shell: pwsh
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          $sdk = $env:ANDROID_HOME
+          if (!$sdk) { $sdk = $env:ANDROID_SDK_ROOT }
+          if (!$sdk) { $sdk = "C:\Android\android-sdk" }
+          "ANDROID_HOME=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          if (!(Test-Path "$sdk/platforms/android-35/android.jar") -or !(Test-Path "$sdk/build-tools/35.0.0/aapt2.exe")) {
+            $sdkmanager = Get-ChildItem "$sdk/cmdline-tools" -Recurse -Filter "sdkmanager.bat" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+            if (!$sdkmanager) { throw "sdkmanager.bat not found under $sdk/cmdline-tools" }
+            $yes = ("y`n" * 20)
+            $yes | & $sdkmanager --sdk_root="$sdk" --licenses | Out-Null
+            & $sdkmanager --sdk_root="$sdk" "platforms;android-35" "build-tools;35.0.0"
+          }
 
       - name: Install dependencies
         run: npm ci
@@ -54,9 +62,10 @@ jobs:
           name: Oreader-apk
           path: build/Oreader.apk
 
-      - name: Create GitHub Release with Oreader.apk
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+      - name: Publish Oreader.apk to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Oreader {0}', github.ref_name) || 'Oreader Latest Build' }}
           files: build/Oreader.apk
           generate_release_notes: true

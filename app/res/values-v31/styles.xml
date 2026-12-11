@@ -1,0 +1,10 @@
+<resources>
+    <style name="ReaderTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/reader_paper</item>
+        <item name="android:windowSplashScreenBackground">@color/reader_green</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:statusBarColor">@color/reader_green</item>
+        <item name="android:navigationBarColor">@color/reader_green</item>
+        <item name="android:colorAccent">@color/reader_green</item>
+    </style>
+</resources>

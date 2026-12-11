@@ -1,0 +1,10 @@
+<resources>
+    <color name="reader_green">#315B48</color>
+    <color name="reader_paper">#F8F5ED</color>
+    <style name="ReaderTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/reader_paper</item>
+        <item name="android:statusBarColor">@color/reader_green</item>
+        <item name="android:navigationBarColor">@color/reader_green</item>
+        <item name="android:colorAccent">@color/reader_green</item>
+    </style>
+</resources>
